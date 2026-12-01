@@ -1,0 +1,12 @@
+{
+  "uuid": "ya-vibrance@yvenscivel.github.io",
+  "name": "YA Vibrance",
+  "description": "Adjust screen color from Quick Settings: saturation (vibrance), contrast, brightness and gamma, similar to the AMD/NVIDIA control panels on Windows. Useful for washed-out laptop screens. Gamma deepens mid tones without crushing dark details.",
+  "shell-version": [
+    "50"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.ya-vibrance",
+  "url": "https://github.com/Yvenscivel/ya-vibrance",
+  "version-name": "1.0",
+  "gettext-domain": "ya-vibrance"
+}

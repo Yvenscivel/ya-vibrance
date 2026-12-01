@@ -1,0 +1,29 @@
+# Brazilian Portuguese translation for YA Vibrance.
+msgid ""
+msgstr ""
+"Project-Id-Version: YA Vibrance\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Saturation"
+msgstr "Saturação"
+
+msgid "Contrast"
+msgstr "Contraste"
+
+msgid "Brightness"
+msgstr "Brilho"
+
+msgid "Gamma"
+msgstr "Gama"
+
+msgid "Screen Color"
+msgstr "Cor da tela"
+
+msgid "Applied while the toggle is on"
+msgstr "Aplicado enquanto o botão está ligado"
+
+msgid "Restore Recommended"
+msgstr "Restaurar recomendado"

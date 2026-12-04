@@ -283,7 +283,14 @@ export default class YaVibranceExtension extends Extension {
     _addEffect(values) {
         if (!this._effect) {
             this._effect = new ColorEffect();
-            Main.layoutManager.uiGroup.add_effect_with_name(EFFECT_NAME, this._effect);
+            // On the stage, not on uiGroup. An offscreen effect sizes its
+            // buffer from the actor's paint volume. uiGroup's paint volume
+            // changes whenever anything reaches past the screen edges (a
+            // window being dragged, shadows, the dock, popups), so the buffer
+            // was reallocated and moved again and again: the whole screen
+            // jittered and stuttered. The stage has no paint volume, so its
+            // buffer always matches the screen exactly.
+            global.stage.add_effect_with_name(EFFECT_NAME, this._effect);
             // A fullscreen window (video, game, browser in F11) is otherwise
             // scanned out straight to its monitor, skipping the compositor and
             // so the effect. That made one monitor lose the colors until a
@@ -299,12 +306,12 @@ export default class YaVibranceExtension extends Extension {
             return;
 
         global.compositor.enable_unredirect();
-        Main.layoutManager.uiGroup.remove_effect(this._effect);
+        global.stage.remove_effect(this._effect);
         this._effect = null;
     }
 
     // Screenshots paint the stage, effect included. The screenshot UI then
-    // shows that picture inside uiGroup, where the effect applies a second
+    // shows that picture on the stage, where the effect applies a second
     // time, and the saved file carried the effect too. Capture without the
     // effect instead: the preview shows it once, exactly as the live screen,
     // and saved screenshots keep the real colors, like the AMD/NVIDIA panels.

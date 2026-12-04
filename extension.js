@@ -20,6 +20,16 @@ import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/ex
 const EFFECT_NAME = 'ya-vibrance-color';
 const ICON_NAME = 'color-select-symbolic';
 
+// Shell.Screenshot methods that paint the stage. Each one paints
+// synchronously inside the call, so the effect is switched off only for that
+// paint and no frame without it ever reaches the screen.
+const STAGE_CAPTURE_METHODS = [
+    'screenshot',
+    'screenshot_area',
+    'screenshot_stage_to_content',
+    'pick_color',
+];
+
 // One entry per adjustment: settings key, label, range, neutral value
 // (no change), recommended value used by "reset", and how to show it.
 // Labels are functions so they are translated at runtime.
@@ -239,6 +249,8 @@ export default class YaVibranceExtension extends Extension {
         this._indicator = new VibranceIndicator(this._settings);
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
 
+        this._patchScreenshots();
+
         this._settingsChangedId = this._settings.connect('changed', () => this._sync());
         this._sync();
     }
@@ -246,6 +258,7 @@ export default class YaVibranceExtension extends Extension {
     disable() {
         this._settings.disconnect(this._settingsChangedId);
         this._removeEffect();
+        this._unpatchScreenshots();
 
         this._indicator.destroy();
         this._indicator = null;
@@ -271,6 +284,12 @@ export default class YaVibranceExtension extends Extension {
         if (!this._effect) {
             this._effect = new ColorEffect();
             Main.layoutManager.uiGroup.add_effect_with_name(EFFECT_NAME, this._effect);
+            // A fullscreen window (video, game, browser in F11) is otherwise
+            // scanned out straight to its monitor, skipping the compositor and
+            // so the effect. That made one monitor lose the colors until a
+            // modal such as Quick Settings opened, since modals also inhibit
+            // direct scanout. The magnifier color effects do the same.
+            global.compositor.disable_unredirect();
         }
         this._effect.setValues(values);
     }
@@ -279,7 +298,50 @@ export default class YaVibranceExtension extends Extension {
         if (!this._effect)
             return;
 
+        global.compositor.enable_unredirect();
         Main.layoutManager.uiGroup.remove_effect(this._effect);
         this._effect = null;
+    }
+
+    // Screenshots paint the stage, effect included. The screenshot UI then
+    // shows that picture inside uiGroup, where the effect applies a second
+    // time, and the saved file carried the effect too. Capture without the
+    // effect instead: the preview shows it once, exactly as the live screen,
+    // and saved screenshots keep the real colors, like the AMD/NVIDIA panels.
+    _patchScreenshots() {
+        const proto = Shell.Screenshot.prototype;
+        const extension = this;
+        this._screenshotPatches = [];
+
+        for (const name of STAGE_CAPTURE_METHODS) {
+            const original = proto[name];
+            if (typeof original !== 'function')
+                continue;
+
+            const patched = function (...args) {
+                const effect = extension._effect;
+                if (!effect?.enabled)
+                    return original.apply(this, args);
+
+                effect.enabled = false;
+                try {
+                    return original.apply(this, args);
+                } finally {
+                    effect.enabled = true;
+                }
+            };
+            proto[name] = patched;
+            this._screenshotPatches.push({name, original, patched});
+        }
+    }
+
+    _unpatchScreenshots() {
+        const proto = Shell.Screenshot.prototype;
+        for (const {name, original, patched} of this._screenshotPatches ?? []) {
+            // Leave it alone if someone else wrapped it after us.
+            if (proto[name] === patched)
+                proto[name] = original;
+        }
+        this._screenshotPatches = null;
     }
 }

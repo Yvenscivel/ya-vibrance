@@ -30,7 +30,9 @@ Ponto de partida para tela lavada: gama 1,15–1,25, saturação 140–160%, con
 - Funciona com qualquer placa de vídeo (Intel, AMD, NVIDIA), porque usa um shader do próprio GNOME.
 - Com o botão desligado ou tudo no valor neutro, nada é processado e não há custo de bateria.
   Ligado, há um pequeno custo extra de GPU.
-- Os ajustes também aparecem em capturas e gravações de tela.
+- Funciona nos dois monitores, inclusive com um app em tela cheia (vídeo, jogo, F11).
+- As capturas de tela saem com as cores reais (como nos painéis AMD/NVIDIA); as gravações de tela
+  mostram os ajustes.
 
 ### Instalação
 
@@ -63,8 +65,9 @@ toggle to Quick Settings with four sliders:
 - **Gamma** (0.70–1.50): above 1.00 it deepens mid tones **without crushing blacks**.
 
 A good start for a washed-out screen: gamma 1.15–1.25, saturation 140–160%, contrast 100–105%.
-It works with any GPU, does nothing (and costs nothing) while off or neutral, and the adjustments
-also show in screenshots and screencasts.
+It works with any GPU, does nothing (and costs nothing) while off or neutral, and covers every
+monitor, fullscreen apps included. Screenshots keep the real colors (like the AMD/NVIDIA panels);
+screencasts show the adjustments.
 
 Install (GNOME 50): run the commands in the Portuguese section above, log out and back in, then
 `gnome-extensions enable ya-vibrance@yvenscivel.github.io`.
